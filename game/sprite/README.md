@@ -4,13 +4,19 @@
 between them: you drive a real character around a tiled map by giving it **commands** — the
 same *turn, then walk forward* idea as the game's move cards.
 
-Open `index.html` in Chrome (double-click it) and work through the five steps:
+Open `index.html` in Chrome (double-click it) and work through the steps.
 
+**Part 1 · Learn the moves** (an open field):
 1. `01-one-step.html` — a command is one line of code (`forward()`)
 2. `02-turn-and-walk.html` — turning changes your **facing**, not your square
 3. `03-walk-the-path.html` — a long, all-typed-out journey (on purpose — it's tedious!)
 4. `04-loop-the-boring-bits.html` — a **loop** repeats a line for you
 5. `05-follow-a-route.html` — a route is a **list** of moves + a loop
+
+**Part 2 · Teach it to react** (loops that check their senses; winding paths):
+6. `06-are-we-there-yet.html` — `while (!isAtGoal()) { forward(); }` — the loop checks the goal (and `!` = "not")
+7. `07-find-the-way.html` — an `if/else` **inside** the loop — it solves the path itself
+8. `08-another-path.html` — the **same** rule solves paths it's never seen (🔀 Next path · ✅ Test all)
 
 **How a step works.** Each page shows an **example** (the finished code) in a dark box. The
 student **types that example into the matching `.js` file** (e.g. `02-turn-and-walk.js`, inside
@@ -21,10 +27,11 @@ to watch their own version walk. Their `.js` file is their saved work.
 start. ▶ Finished version runs `teacher/*-done.js` — for a demo, or a stuck kid. (Finished
 versions live in `teacher/` so they're not sitting next to the student files.)
 
-**Everyone explores the same field.** The one shared map lives in `sprite.js` as `WORLD` (16
-wide × 8 tall): an open grassy field with scattered obstacles. Grass is walkable; **water (`o`),
-rocks (`R`), and bushes (`b`) are obstacles** to walk around. The character starts **bottom-left
-(`S`) facing up**; the ⭐ (`*`, top-right) is the goal. Edit the `WORLD` map to change the field.
+**The maps.** Part 1 uses one shared open field — the `WORLD` constant in `sprite.js` (16 wide ×
+8 tall): grass is walkable; **water (`o`), rocks (`R`), bushes (`b`) are obstacles**; start is
+`S`, goal is `*`. A Part-2 page supplies its own map by setting `window.SPRITE_MAP = { facing,
+map:[…] }` (or `window.SPRITE_MAPS = [ … ]` for the "Next path / Test all" page) in an inline
+`<script>` before the lesson scripts — the machine uses it instead of the default field.
 
 **Commands (the "machine" gives you these):**
 
@@ -32,11 +39,13 @@ rocks (`R`), and bushes (`b`) are obstacles** to walk around. The character star
 - `turnLeft()` / `turnRight()` — turn in place (same 90° math as the real game)
 - `go("forward" | "left" | "right")` — handy when your moves are in a list
 - `wait(ms)` — pause
+- `celebrate()` — throw a party (confetti + a happy hop); call it when you reach the goal
 
-**Peeking commands ("sensing") — ready for the next lesson:** `wallAhead()`, `canGoForward()`,
-`wallLeft()`, `wallRight()`, `atGoal()`, `facing()`. These let you write code that *looks* before
-it moves, e.g. `if (wallAhead()) { turnLeft(); } else { forward(); }`, or
-`while (!atGoal()) { ... }` — the start of a real "find your way out" algorithm (Part 2).
+**Senses (yes/no questions) — used in Part 2:** `isAtGoal()`, `isWallAhead()`, `isWallLeft()`,
+`isWallRight()`, plus `facing()` and `canGoForward()`. (The older `atGoal()` / `wallAhead()` names
+still work.) They let you write code that *looks* before it moves, e.g.
+`while (!isAtGoal()) { if (isWallAhead()) { turnRight(); } else { forward(); } }` — one rule that
+finds its own way. Part-2 paths are shaped so that "turn right when blocked" reaches the goal.
 
 **Safety:** a walk can't make more than ~400 moves in one go, so a loop that never stops (or a
 giant number) just gets a friendly "that kept going" message instead of freezing the page.

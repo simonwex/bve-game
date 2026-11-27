@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 07 · Find the Way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 2 · 07</p>
+  <h1>Teach it to <em>find</em> the way.</h1>
+  <p class="lead">Now put an <code>if</code> <strong>inside</strong> the loop. Every step the robot
+    asks one question — "wall ahead?" — and reacts: if yes, turn; if no, step forward. It walks a
+    whole winding path <em>by itself</em>, and you never tell it the route.</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">📎 Example — type this inside <code>walk()</code> in <code>07-find-the-way.js</code>:</p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="finished">▶ Finished version</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> type the loop into <code>07-find-the-way.js</code>, save, reload,
+      <strong>▶ Play mine</strong>. Watch it feel its way to the ⭐.</p>
+    <p><strong>What's happening:</strong> the loop keeps asking "are we there yet?", and inside it
+      one little <code>if</code> handles each corner — <em>if blocked, turn; otherwise step</em>. A
+      few lines solve the whole path. Next page: the same lines on a path it's never seen.</p>
+  </div>
+
+  <nav class="steps">
+    <a href="06-are-we-there-yet.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="08-another-path.html">Next: any path →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_MAP = { facing: "right", map: [
+    "oooooooooooooooo",
+    "oS............oo",
+    "ooooooooooooo.oo",
+    "ooo........*o.oo",
+    "ooo.ooooooooo.oo",
+    "ooo.ooooooooo.oo",
+    "ooo...........oo",
+    "oooooooooooooooo"
+  ] };
+</script>
+<script src="teacher/07-find-the-way-done.js"></script>
+<script src="07-find-the-way.js"></script>
+</body>
+</html>

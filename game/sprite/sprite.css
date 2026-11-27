@@ -48,6 +48,19 @@ h1 em{font-style:italic;color:var(--periwinkle)}
 /* the bump nudges the IMG only, so it never disturbs the wrapper's position transform */
 .sprite.bump img{animation:bump .26s ease}
 @keyframes bump{0%,100%{transform:translate(0,0)}30%{transform:translate(var(--bx),var(--by)) scale(.92);filter:brightness(1.7)}}
+/* 🎉 goal celebration — a happy hop/wiggle (on the img, so it keeps its board position) */
+.sprite.cheer img{animation:cheer .5s ease-in-out 3}
+@keyframes cheer{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-22%) rotate(-10deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-14%) rotate(10deg)}}
+/* confetti pieces burst from the goal */
+.confetti{position:absolute;left:0;top:0;width:10px;height:14px;border-radius:2px;z-index:20;
+  pointer-events:none;will-change:transform,opacity;
+  animation:confetti-fly var(--dur,1100ms) cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes confetti-fly{
+  0%{transform:translate(var(--x),var(--y)) rotate(0) scale(1);opacity:1}
+  100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) rotate(var(--rot)) scale(.5);opacity:0}}
+/* the goal ⭐ gives a big pop on arrival */
+.cell.goal.won::after{animation:goal-won .6s ease}
+@keyframes goal-won{0%{transform:scale(1)}35%{transform:scale(2)}100%{transform:scale(1.18)}}
 .flag{position:absolute;inset:0;pointer-events:none;z-index:1}
 
 .caption{font-family:var(--mono);font-size:.8rem;color:var(--ink-soft);margin:0 0 .5rem}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 06 · Are We There Yet?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 2 · 06</p>
+  <h1>Are we <em>there</em> yet?</h1>
+  <p class="lead">Last time you learned <strong>loops</strong>. Now the loop gets <em>smart</em>:
+    every time around, it checks a question — <code>isAtGoal()</code>, "are we there yet?" — and
+    keeps stepping until the answer is yes. The robot stops itself the moment it lands on the ⭐.</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">📎 Example — type this inside <code>walk()</code> in <code>06-are-we-there-yet.js</code>:</p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="finished">▶ Finished version</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> type the loop into <code>06-are-we-there-yet.js</code>, save,
+      reload, <strong>▶ Play mine</strong>.</p>
+    <p><strong>What's happening:</strong> <code>while (…) { … }</code> repeats its <code>{ }</code>
+      as long as the question in <code>(…)</code> is true. The question here is
+      <code>!isAtGoal()</code>. That little <code>!</code> means <strong>NOT</strong>, so it reads
+      "while you are <em>not</em> at the goal, keep stepping" — the loop keeps asking "are we there
+      yet?" and stops the instant the answer is finally yes.</p>
+    <p>When the loop finishes, you're standing on the ⭐ — so the last line, <code>celebrate()</code>,
+      throws a little party. 🎉 It only happens because <em>you</em> called it; try deleting it and
+      press Play — no confetti!</p>
+  </div>
+
+  <nav class="steps">
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="07-find-the-way.html">Next: find the way →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_MAP = { facing: "right", map: [
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "oS............*o",
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "oooooooooooooooo"
+  ] };
+</script>
+<script src="teacher/06-are-we-there-yet-done.js"></script>
+<script src="06-are-we-there-yet.js"></script>
+</body>
+</html>

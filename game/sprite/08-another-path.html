@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 08 · Any Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 2 · 08</p>
+  <h1>Any path, <em>same</em> code.</h1>
+  <p class="lead">Here's the payoff. Use the <strong>exact same rule</strong> from step 07, then
+    press <strong>🔀 Next path</strong> to swap in a path the robot has never seen — and it still
+    finds the ⭐. Press <strong>✅ Test all</strong> to try your rule on every path at once. Code
+    that solves problems it's never seen is called an <strong>algorithm</strong>.</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">📎 Example — the same loop as step 07, in <code>08-another-path.js</code>:</p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="nextmap">🔀 Next path</button>
+      <button class="testall">✅ Test all</button>
+      <button class="finished">▶ Finished version</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> type the step-07 loop into <code>08-another-path.js</code>, save,
+      reload. <strong>▶ Play mine</strong>, then <strong>🔀 Next path</strong> and play again. Then
+      <strong>✅ Test all</strong>.</p>
+    <p><strong>What's happening:</strong> you didn't write a route for each path — you wrote one
+      <em>rule</em> that reacts to whatever it sees. That's the big idea: a smart little rule beats
+      a memorized list. Could you invent a path that tricks it?</p>
+  </div>
+
+  <nav class="steps">
+    <a href="07-find-the-way.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="index.html">Done! ↑ All steps →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  // Several paths the SAME rule should solve. First shown = the "C".
+  window.SPRITE_MAPS = [
+    { facing: "right", map: [
+      "oooooooooooooooo","oS.............o","oooooooooooooo.o","oooooooooooooo.o",
+      "oooooooooooooo.o","oooooooooooooo.o","o*.............o","oooooooooooooooo" ] },
+    { facing: "right", map: [
+      "oooooooooooooooo","oooooooooooooooo","oooooooooooooooo","oooooooooooooooo",
+      "oS............*o","oooooooooooooooo","oooooooooooooooo","oooooooooooooooo" ] },
+    { facing: "right", map: [
+      "oooooooooooooooo","oooooooooooooooo","oS.....ooooooooo","oooooo.ooooooooo",
+      "oooooo.ooooooooo","oooooo.ooooooooo","oooooo*ooooooooo","oooooooooooooooo" ] },
+    { facing: "right", map: [
+      "oooooooooooooooo","oS............oo","ooooooooooooo.oo","ooo........*o.oo",
+      "ooo.ooooooooo.oo","ooo.ooooooooo.oo","ooo...........oo","oooooooooooooooo" ] }
+  ];
+</script>
+<script src="teacher/08-another-path-done.js"></script>
+<script src="08-another-path.js"></script>
+</body>
+</html>

@@ -8,13 +8,14 @@
 //     turnRight()          turn right (stay on the same square)
 //     go("forward")        same as forward()  ("left" / "right" turn)
 //     wait(ms)             pause for a moment
+//     celebrate()          throw a party! (call it when you reach the goal)
 //
-//  Peeking commands (for later lessons — "sensing"):
-//     wallAhead()          true if a wall/water is right in front
-//     canGoForward()       true if you CAN step forward
-//     wallLeft()  wallRight()
-//     atGoal()             true once you're standing on the ⭐
+//  Peeking commands — "senses" that answer yes/no (used in Part 2):
+//     isWallAhead()        is there a wall/water right in front?
+//     isWallLeft()  isWallRight()
+//     isAtGoal()           are you standing on the ⭐ yet?
 //     facing()             "up" / "down" / "left" / "right"
+//  (The older names wallAhead() / atGoal() still work too.)
 //
 //  The code YOU write goes in the matching .js file (like
 //  02-turn-and-walk.js), inside a function called walk().
@@ -145,6 +146,11 @@ function wait(ms) {
   var f = { x: sim.x, y: sim.y, dir: sim.dir, bump: false, wait: ms || STEP_MS };
   frames.push(f);
 }
+// 🎉 Throw a party! Call this yourself when you reach the goal.
+function celebrate() {
+  countStep();
+  frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, party: true });
+}
 
 // ---- Peeking / "sensing" commands (used in later lessons) --------
 function wallAhead() { return !isWalkable(sim.x + sim.dir.dx, sim.y + sim.dir.dy); }
@@ -153,6 +159,13 @@ function wallRight() { var d = { dx: -sim.dir.dy, dy: sim.dir.dx }; return !isWa
 function wallLeft() { var d = { dx: sim.dir.dy, dy: -sim.dir.dx }; return !isWalkable(sim.x + d.dx, sim.y + d.dy); }
 function atGoal() { return GOAL && sim.x === GOAL.x && sim.y === GOAL.y; }
 function facing() { return dirName(sim.dir); }
+
+// Friendlier "question" names — used in the Part 2 (if / while) lessons.
+// (Same answers as the ones above; read them out loud: "is the wall ahead?")
+function isAtGoal() { return atGoal(); }
+function isWallAhead() { return wallAhead(); }
+function isWallLeft() { return wallLeft(); }
+function isWallRight() { return wallRight(); }
 
 // ================================================================
 //  Drawing the board + animating the walk.
@@ -173,6 +186,7 @@ function buildBoard() {
   boardEl.className = "board";
   boardEl.style.gridTemplateColumns = "repeat(" + COLS + ", 1fr)";
   boardEl.style.gridTemplateRows = "repeat(" + ROWS + ", 1fr)";
+  boardEl.style.aspectRatio = COLS + " / " + ROWS;   // keep cells square for any map size
 
   var x, y;
   for (y = 0; y < ROWS; y++) {
@@ -221,10 +235,16 @@ function clearTimers() {
 // Snap everything back to the start.
 function resetWalk() {
   clearTimers();
+  clearConfetti();
   resetSim();
   if (spriteEl) {
     spriteEl.classList.remove("bump");
+    spriteEl.classList.remove("cheer");
     placeSprite(START.x, START.y, DIRS[WORLD.facing] || DIRS.right, false);
+  }
+  if (boardEl && boardEl.querySelector) {
+    var g = boardEl.querySelector(".cell.goal");
+    if (g) { g.classList.remove("won"); }
   }
 }
 
@@ -234,7 +254,9 @@ function animateFrames(onDone) {
   function next() {
     if (i >= frames.length) { if (onDone) { onDone(); } return; }
     var f = frames[i];
-    if (f.bump) {
+    if (f.party) {
+      runCelebration(f.x, f.y);
+    } else if (f.bump) {
       // shove toward the wall and bounce back
       var cellW = boardEl.clientWidth / COLS;
       var cellH = boardEl.clientHeight / ROWS;
@@ -298,12 +320,55 @@ function showExample() {
   view.textContent = (typeof walkDone === "function") ? bodyOf(walkDone) : "// (example missing)";
 }
 
+// 🎉 The actual animation: confetti burst + a happy hop from the character.
+// Fired when the student's code calls celebrate() (a queued "party" frame).
+function runCelebration(cellX, cellY) {
+  var stage = document.querySelector(".stage");
+  if (!stage || !boardEl) { return; }
+  // respect "reduce motion" — skip the party, the win message still shows.
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  if (spriteEl && imgEl) { spriteEl.classList.remove("cheer"); void imgEl.offsetWidth; spriteEl.classList.add("cheer"); }
+  var goalCell = boardEl.querySelector ? boardEl.querySelector(".cell.goal") : null;
+  if (goalCell) { goalCell.classList.remove("won"); void goalCell.offsetWidth; goalCell.classList.add("won"); }
+
+  var cellW = boardEl.clientWidth / COLS, cellH = boardEl.clientHeight / ROWS;
+  var gx = (cellX === undefined) ? (GOAL ? GOAL.x : sim.x) : cellX;
+  var gy = (cellY === undefined) ? (GOAL ? GOAL.y : sim.y) : cellY;
+  var cx = gx * cellW + cellW / 2 - 5, cy = gy * cellH + cellH / 2 - 7;
+  var colors = ["#FF5A8A", "#FFC73D", "#3D5BE8", "#A8E8DC", "#8B7EC8", "#FF8C42"];
+  var i;
+  for (i = 0; i < 30; i++) {
+    var p = document.createElement("div");
+    p.className = "confetti";
+    var ang = Math.random() * Math.PI * 2;
+    var dist = 45 + Math.random() * 95;
+    p.style.setProperty("--x", cx + "px");
+    p.style.setProperty("--y", cy + "px");
+    p.style.setProperty("--dx", (Math.cos(ang) * dist) + "px");
+    p.style.setProperty("--dy", (Math.sin(ang) * dist - 35) + "px");   // bias upward, like a pop
+    p.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    p.style.setProperty("--dur", (900 + Math.random() * 500) + "ms");
+    p.style.background = colors[i % colors.length];
+    stage.appendChild(p);
+  }
+  setTimeout(function () {
+    var old = stage.querySelectorAll(".confetti"), k;
+    for (k = 0; k < old.length; k++) { if (old[k].parentNode) { old[k].parentNode.removeChild(old[k]); } }
+  }, 1700);
+}
+
+function clearConfetti() {
+  var stage = document.querySelector(".stage");
+  if (!stage || !stage.querySelectorAll) { return; }
+  var c = stage.querySelectorAll(".confetti"), k;
+  for (k = 0; k < c.length; k++) { if (c[k].parentNode) { c[k].parentNode.removeChild(c[k]); } }
+}
+
 function finishMessage(msg) {
-  if (!msg) { return; }
   if (atGoal()) {
-    msg.textContent = "⭐ You reached the goal! Nice walking.";
-    msg.className = "msg win";
-  } else {
+    // (No auto-confetti — the student's own code calls celebrate(). We just say well done.)
+    if (msg) { msg.textContent = "⭐ You reached the goal! Nice walking."; msg.className = "msg win"; }
+  } else if (msg) {
     msg.className = "msg";
   }
 }
@@ -322,7 +387,30 @@ function runAndPlay(fn, missingMessage, msg) {
   animateFrames(function () { finishMessage(msg); });
 }
 
+// ---- Part 2: a page can offer several maps + "Next path" / "Test all". ----
+// A page sets window.SPRITE_MAP (one map) or window.SPRITE_MAPS (a list).
+var mapList = null, mapIndex = 0;
+
+function loadMapByIndex(i) {
+  mapIndex = i;
+  WORLD = mapList[i];
+  parseWorld();
+  resetSim();
+  buildBoard();
+}
+
+// Run the student's walk() on one map with NO animation; did it reach the goal?
+function solvesMap(fn, world) {
+  WORLD = world;
+  parseWorld();
+  resetSim();
+  try { fn(); } catch (err) { if (!(err && err.limit)) { throw err; } }
+  return atGoal();
+}
+
 function wireLesson() {
+  if (window.SPRITE_MAPS) { mapList = window.SPRITE_MAPS; WORLD = mapList[0]; mapIndex = 0; }
+  else if (window.SPRITE_MAP) { WORLD = window.SPRITE_MAP; }
   parseWorld();
   resetSim();
   showExample();
@@ -332,6 +420,8 @@ function wireLesson() {
   var playBtn = document.querySelector(".play");
   var doneBtn = document.querySelector(".finished");
   var stopBtn = document.querySelector(".stop");
+  var nextBtn = document.querySelector(".nextmap");
+  var testBtn = document.querySelector(".testall");
 
   if (playBtn) {
     playBtn.addEventListener("click", function () {
@@ -347,6 +437,39 @@ function wireLesson() {
     stopBtn.addEventListener("click", function () {
       resetWalk();
       if (msg) { msg.textContent = "⏹ Back to the start."; msg.className = "msg"; }
+    });
+  }
+
+  // 🔀 Next path — load a different map; the SAME walk() should still solve it.
+  if (nextBtn && mapList) {
+    nextBtn.addEventListener("click", function () {
+      loadMapByIndex((mapIndex + 1) % mapList.length);
+      if (msg) { msg.textContent = "🔀 New path! Press ▶ Play mine to solve it."; msg.className = "msg"; }
+    });
+  }
+
+  // ✅ Test all — run the student's walk() on every map and count the wins.
+  if (testBtn && mapList) {
+    testBtn.addEventListener("click", function () {
+      if (typeof window.walk !== "function") {
+        if (msg) { msg.textContent = "⚠️ I can't find your walk() function — check the .js file."; }
+        return;
+      }
+      var solved = 0, i;
+      for (i = 0; i < mapList.length; i++) {
+        try { if (solvesMap(window.walk, mapList[i])) { solved++; } } catch (e) { /* counts as not solved */ }
+      }
+      loadMapByIndex(mapIndex);   // restore the map on screen
+      if (solved === mapList.length) { runCelebration(); }
+      if (msg) {
+        if (solved === mapList.length) {
+          msg.textContent = "✅ Your code solved ALL " + mapList.length + " paths — that's an algorithm!";
+          msg.className = "msg win";
+        } else {
+          msg.textContent = "Solved " + solved + " / " + mapList.length + " paths. Keep tweaking your rule!";
+          msg.className = "msg";
+        }
+      }
     });
   }
 
