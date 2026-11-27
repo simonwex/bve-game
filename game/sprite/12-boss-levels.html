@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 12 · Boss Levels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 3 · 12</p>
+  <h1><em>Boss</em> levels.</h1>
+  <p class="lead">Corridors, mazes <em>and</em> open fields, all mixed together. Can <strong>one rule</strong> solve them all? Use every sense you know. ✅ Test all is your scoreboard. How many of the 6 can you beat?</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">🧩 Challenge: write your own rule inside <code>walk()</code> in <code>12-boss-levels.js</code>. Senses: everything: <code>isWallAhead/Left/Right()</code>, <code>isGoalAhead/Left/Right()</code>, <code>isAtGoal()</code></p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="nextmap">🔀 Next level</button>
+      <button class="testall">✅ Test all</button>
+      <button class="finished">👀 Show one answer</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> build your best rule in <code>12-boss-levels.js</code>. Mix the ideas from 09, 10 and 11. Press ✅ Test all and try to beat your own score.</p><p><strong>Compare:</strong> show a friend your rule. Did you solve the levels in different ways? Neither is "the" answer. An algorithm is a <em>good idea</em> written down.</p>
+  </div>
+
+  <nav class="steps">
+    <a href="11-sniff-the-goal.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="index.html">Done! ↑ All steps →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_CHALLENGE = "// \ud83e\udde9 BOSS CHALLENGE \u2014 no answer shown!\n// Six levels: a corridor, mazes, open fields.\n//\n// Your maze rule gets lost in fields.\n// Your field rule gets lost in mazes.\n//\n// Big idea: use an if to pick WHICH rule to use.\n//   Out in the open (no walls touching)?\n//   \u2026or right up against a wall?";
+  window.SPRITE_MAPS = [
+    // level 1: corridor
+    { facing: "right", map: [
+      "oooooooooooooooo",
+      "ooo........ooooo",
+      "ooo.oooooo.ooooo",
+      "ooo.oooooo.ooooo",
+      "ooo.oooooo.....o",
+      "ooo.oooooooooo.o",
+      "oS..oooooooooo*o",
+      "oooooooooooooooo" ] },
+    // level 2: maze
+    { facing: "right", map: [
+      "ooooooooooooooooo",
+      "oS..o.......o...o",
+      "ooo.o.ooooo.o.o.o",
+      "o.o...o..*o.o.o.o",
+      "o.ooooo.ooo.o.o.o",
+      "o.......o...o.o.o",
+      "o.ooooooo.ooo.o.o",
+      "o.............o.o",
+      "ooooooooooooooooo" ] },
+    // level 3: the Part 1 field
+    { facing: "up", map: [
+      "................",
+      "..........oo..*.",
+      "...R....b.......",
+      "......ooo.......",
+      "...b..ooo....R..",
+      "...........b....",
+      ".S.........RR...",
+      "................" ] },
+    // level 4: maze
+    { facing: "down", map: [
+      "ooooooooooooooooo",
+      "oSo.........o...o",
+      "o.o.ooo.ooo.o.ooo",
+      "o.o...o.o*o.o...o",
+      "o.o.ooo.o.o.ooo.o",
+      "o.o.o...o.o.....o",
+      "o.ooo.ooo.ooooo.o",
+      "o.....o.........o",
+      "ooooooooooooooooo" ] },
+    // level 5: rocky field
+    { facing: "up", map: [
+      "R..........R....",
+      "..........R.....",
+      ".............*..",
+      "..R..........R..",
+      "...S..RR........",
+      "................",
+      "........R.......",
+      ".R..R..........." ] },
+    // level 6: rocky field
+    { facing: "down", map: [
+      "................",
+      ".R...RR...RR..R.",
+      "...............R",
+      "............*..R",
+      "................",
+      ".R..............",
+      ".R...R.....R..R.",
+      ".S...RR........." ] }
+  ];
+</script>
+<script src="teacher/12-boss-levels-done.js"></script>
+<script src="12-boss-levels.js"></script>
+</body>
+</html>

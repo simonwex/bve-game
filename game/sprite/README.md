@@ -18,6 +18,16 @@ Open `index.html` in Chrome (double-click it) and work through the steps.
 7. `07-find-the-way.html` — an `if/else` **inside** the loop — it solves the path itself
 8. `08-another-path.html` — the **same** rule solves paths it's never seen (🔀 Next path · ✅ Test all)
 
+**Part 3 · Invent your own way** (challenge pages: the example box shows a hint, *not* the
+answer; 👀 Show one answer plays `teacher/*-done.js`):
+9. `09-turn-either-way.html` — paths bend left *and* right: an `if` inside an `if`
+10. `10-hug-the-wall.html` — mazes with dead ends → the right-hand rule; 🎲 New maze makes a random one
+11. `11-sniff-the-goal.html` — open fields + **goal senses**; field 5 is a bonus trap our answer can't escape
+12. `12-boss-levels.html` — corridors + mazes + fields mixed: use an `if` to pick which rule to use
+
+Each Part 3 pack is chosen so the previous page's rule **fails** on it. That's the reason
+to invent a new one.
+
 **How a step works.** Each page shows an **example** (the finished code) in a dark box. The
 student **types that example into the matching `.js` file** (e.g. `02-turn-and-walk.js`, inside
 the `walk()` function), presses **⌘S** to save, reloads (**⌘R**), and presses **▶ Play mine**
@@ -32,17 +42,21 @@ versions live in `teacher/` so they're not sitting next to the student files.)
 `S`, goal is `*`. A Part-2 page supplies its own map by setting `window.SPRITE_MAP = { facing,
 map:[…] }` (or `window.SPRITE_MAPS = [ … ]` for the "Next path / Test all" page) in an inline
 `<script>` before the lesson scripts — the machine uses it instead of the default field.
+Part 3 pages also set `window.SPRITE_CHALLENGE` (hint text shown instead of the answer); a page
+can raise the move cap with `window.SPRITE_MAX_STEPS`, and a `.newmaze` button adds random
+perfect mazes (size `window.SPRITE_MAZE_SIZE`, default 17×9).
 
 **Commands (the "machine" gives you these):**
 
 - `forward()` — one step the way you're facing
 - `turnLeft()` / `turnRight()` — turn in place (same 90° math as the real game)
 - `go("forward" | "left" | "right")` — handy when your moves are in a list
-- `wait(ms)` — pause
+- `wait(ms)` — pause (no lesson needs it, but it's there for dramatic effect)
 - `celebrate()` — throw a party (confetti + a happy hop); call it when you reach the goal
 
 **Senses (yes/no questions) — used in Part 2:** `isAtGoal()`, `isWallAhead()`, `isWallLeft()`,
-`isWallRight()`, plus `facing()` and `canGoForward()`. (The older `atGoal()` / `wallAhead()` names
+`isWallRight()`, plus `facing()` and `canGoForward()`. **Part 3 adds goal senses:** `isGoalAhead()`,
+`isGoalLeft()`, `isGoalRight()` — is the ⭐ somewhere in front / off to the left / right of the way you face? (The older `atGoal()` / `wallAhead()` names
 still work.) They let you write code that *looks* before it moves, e.g.
 `while (!isAtGoal()) { if (isWallAhead()) { turnRight(); } else { forward(); } }` — one rule that
 finds its own way. Part-2 paths are shaped so that "turn right when blocked" reaches the goal.

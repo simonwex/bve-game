@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 11 · Sniff Out the Goal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 3 · 11</p>
+  <h1>Sniff out the <em>goal</em>.</h1>
+  <p class="lead">Back to open fields. Hugging a wall doesn't work here (try it!), because out in the grass there's no wall to hug. So the robot gets a <strong>new sense</strong>: it can tell which way the ⭐ is. Use it to head for the goal, and to get around rocks in the way.</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">🧩 Challenge: write your own rule inside <code>walk()</code> in <code>11-sniff-the-goal.js</code>. Senses: <strong>NEW:</strong> <code>isGoalAhead()</code>, <code>isGoalLeft()</code>, <code>isGoalRight()</code>, plus the wall senses</p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="nextmap">🔀 Next level</button>
+      <button class="testall">✅ Test all</button>
+      <button class="finished">👀 Show one answer</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> write your rule in <code>11-sniff-the-goal.js</code>. Fields 1–4 can all be solved. Use ✅ Test all to check.</p><p><strong>⚠️ Field 5 is a TRAP:</strong> the ⭐ is behind a hedge shaped like a cup. Our own answer gets stuck in it too! Can you invent a rule that escapes the cup <em>and</em> still solves the other fields? Nobody in the class has done it yet.</p>
+  </div>
+
+  <nav class="steps">
+    <a href="10-hug-the-wall.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="12-boss-levels.html">Next: boss levels →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_CHALLENGE = "// \ud83e\udde9 YOUR CHALLENGE \u2014 no answer shown!\n// NEW SENSES \u2014 which way is the \u2b50?\n//   isGoalAhead()   is it somewhere in front?\n//   isGoalRight()   is it off to your right?\n//   isGoalLeft()    is it off to your left?\n//\n// Start simple: turn until the goal is ahead,\n// then walk. What goes wrong when a rock is in\n// the way? How do you get around it?\n//\n// && means AND:  isGoalAhead() && !isWallAhead()";
+  window.SPRITE_MAPS = [
+    // field 1 (the Part 1 field)
+    { facing: "up", map: [
+      "................",
+      "..........oo..*.",
+      "...R....b.......",
+      "......ooo.......",
+      "...b..ooo....R..",
+      "...........b....",
+      ".S.........RR...",
+      "................" ] },
+    // field 2: around the pond
+    { facing: "left", map: [
+      "................",
+      "..b.......R.....",
+      "......oooo......",
+      ".*....oooo....S.",
+      "......oooo......",
+      "....R.......b...",
+      "..........R.....",
+      "................" ] },
+    // field 3: a rock wall in the way
+    { facing: "up", map: [
+      ".......*........",
+      "................",
+      "....RRRRRRR.....",
+      "................",
+      "........b.......",
+      "...b............",
+      ".......S........",
+      "................" ] },
+    // field 4: the back door
+    { facing: "up", map: [
+      "................",
+      "......b...b.....",
+      "......b.*.b.....",
+      "......bbbbb.....",
+      "................",
+      "................",
+      ".......S........",
+      "................" ] },
+    // field 5: ⚠️ THE TRAP (bonus)
+    { facing: "up", map: [
+      "......*.........",
+      "................",
+      "....bbbbbbb.....",
+      "....b.....b.....",
+      "....b.....b.....",
+      "................",
+      ".......S........",
+      "................" ] }
+  ];
+</script>
+<script src="teacher/11-sniff-the-goal-done.js"></script>
+<script src="11-sniff-the-goal.js"></script>
+</body>
+</html>

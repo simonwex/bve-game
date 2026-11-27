@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 10 · Hug the Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 3 · 10</p>
+  <h1>Hug the <em>wall</em>.</h1>
+  <p class="lead">Mazes! Now the path <strong>splits</strong> and some branches are dead ends. Your step-09 rule picks a branch and gets lost. Can you invent a rule that <em>always</em> finds the ⭐ in any maze? Press 🎲 New maze for a maze nobody has ever seen.</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">🧩 Challenge: write your own rule inside <code>walk()</code> in <code>10-hug-the-wall.js</code>. Senses: <code>isWallAhead()</code>, <code>isWallRight()</code>, <code>isWallLeft()</code></p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="nextmap">🔀 Next level</button>
+      <button class="testall">✅ Test all</button>
+      <button class="newmaze">🎲 New maze</button>
+      <button class="finished">👀 Show one answer</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> write your maze rule in <code>10-hug-the-wall.js</code>. Test all 4 mazes, then press 🎲 New maze a few times. A good rule solves every new one too.</p><p><strong>Think about it:</strong> it doesn't take the shortest way, and it wanders into dead ends. Why does it still always get there?</p>
+  </div>
+
+  <nav class="steps">
+    <a href="09-turn-either-way.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="11-sniff-the-goal.html">Next: sniff out the goal →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_CHALLENGE = "// \ud83e\udde9 YOUR CHALLENGE \u2014 no answer shown!\n// Mazes have dead ends and forks.\n//\n// A real-life trick for mazes: put your RIGHT\n// hand on the wall and never let go.\n//\n// Can you turn that into code?\n//   If there's an opening on your right\u2026?\n//   If not, can you go straight\u2026?\n//   If not\u2026?";
+  window.SPRITE_MAPS = [
+    // maze 1
+    { facing: "right", map: [
+      "ooooooooooooooooo",
+      "oS..o.......o...o",
+      "ooo.o.ooooo.o.o.o",
+      "o.o...o..*o.o.o.o",
+      "o.ooooo.ooo.o.o.o",
+      "o.......o...o.o.o",
+      "o.ooooooo.ooo.o.o",
+      "o.............o.o",
+      "ooooooooooooooooo" ] },
+    // maze 2
+    { facing: "down", map: [
+      "ooooooooooooooooo",
+      "oSo...........o.o",
+      "o.ooooooo.ooo.o.o",
+      "o...o.....o.o.o.o",
+      "ooo.o.ooooo.o.o.o",
+      "o.o.o.o.....o...o",
+      "o.o.o.o.ooo.ooo.o",
+      "o.....o..*o.....o",
+      "ooooooooooooooooo" ] },
+    // maze 3
+    { facing: "right", map: [
+      "ooooooooooooooooo",
+      "oS......o.......o",
+      "ooooooo.o.ooooo.o",
+      "o.....o...o...o.o",
+      "o.ooo.ooooo.o.o.o",
+      "o.o*o...o...o.o.o",
+      "o.o.o.ooo.o.ooo.o",
+      "o...o.....o.....o",
+      "ooooooooooooooooo" ] },
+    // maze 4
+    { facing: "down", map: [
+      "ooooooooooooooooo",
+      "oSo.........o...o",
+      "o.o.ooo.ooo.o.ooo",
+      "o.o...o.o*o.o...o",
+      "o.o.ooo.o.o.ooo.o",
+      "o.o.o...o.o.....o",
+      "o.ooo.ooo.ooooo.o",
+      "o.....o.........o",
+      "ooooooooooooooooo" ] }
+  ];
+</script>
+<script src="teacher/10-hug-the-wall-done.js"></script>
+<script src="10-hug-the-wall.js"></script>
+</body>
+</html>

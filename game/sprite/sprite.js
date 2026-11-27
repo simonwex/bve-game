@@ -17,6 +17,10 @@
 //     facing()             "up" / "down" / "left" / "right"
 //  (The older names wallAhead() / atGoal() still work too.)
 //
+//  Goal senses (Part 3) — which way is the ⭐ from where you face?
+//     isGoalAhead()        is the ⭐ somewhere in front of you?
+//     isGoalLeft()  isGoalRight()
+//
 //  The code YOU write goes in the matching .js file (like
 //  02-turn-and-walk.js), inside a function called walk().
 // ================================================================
@@ -41,7 +45,7 @@ var WORLD = {
 };
 
 // --- Safety limit (so a runaway loop can't freeze the page) -------
-var MAX_STEPS = 400;     // can't make more than this many moves in one go
+var MAX_STEPS = 400;     // can't make more than this many moves in one go (a page may raise it)
 var STEP_MS = 260;       // how long each step/turn takes to animate
 
 // --- Directions: name <-> vector {dx,dy}. y grows DOWN the screen,
@@ -108,7 +112,7 @@ function stopForSafety(reason) {
 }
 function countStep() {
   stepCount++;
-  if (stepCount > MAX_STEPS) {
+  if (stepCount > (window.SPRITE_MAX_STEPS || MAX_STEPS)) {
     stopForSafety("Whoa! That kept going and going, so I stopped it. " +
       "Check your loop — maybe it never stops, or try smaller numbers.");
   }
@@ -166,6 +170,16 @@ function isAtGoal() { return atGoal(); }
 function isWallAhead() { return wallAhead(); }
 function isWallLeft() { return wallLeft(); }
 function isWallRight() { return wallRight(); }
+
+// Goal senses (Part 3): is the ⭐ in front of you / to your left / right?
+// "In front" means anywhere on the far side of you, not just straight ahead.
+function goalDot(d) {
+  if (!GOAL) { return 0; }
+  return (GOAL.x - sim.x) * d.dx + (GOAL.y - sim.y) * d.dy;
+}
+function isGoalAhead() { return goalDot(sim.dir) > 0; }
+function isGoalRight() { return goalDot({ dx: -sim.dir.dy, dy: sim.dir.dx }) > 0; }
+function isGoalLeft() { return goalDot({ dx: sim.dir.dy, dy: -sim.dir.dx }) > 0; }
 
 // ================================================================
 //  Drawing the board + animating the walk.
@@ -317,6 +331,8 @@ function bodyOf(fn) {
 function showExample() {
   var view = document.querySelector(".code-view");
   if (!view) { return; }
+  // Part 3 "challenge" pages hide the answer and show a hint instead.
+  if (window.SPRITE_CHALLENGE) { view.textContent = window.SPRITE_CHALLENGE; return; }
   view.textContent = (typeof walkDone === "function") ? bodyOf(walkDone) : "// (example missing)";
 }
 
@@ -408,6 +424,35 @@ function solvesMap(fn, world) {
   return atGoal();
 }
 
+// ---- Part 3: a random "perfect" maze (no loops, every square reachable),
+//      so a wall-hugging rule can always solve it. Odd sizes work best. ----
+function makeMaze(cols, rows) {
+  var g = [], x, y;
+  for (y = 0; y < rows; y++) { g.push([]); for (x = 0; x < cols; x++) { g[y].push("o"); } }
+  var cw = (cols - 1) >> 1, ch = (rows - 1) >> 1;
+  var seen = {}, stack = [{ x: 0, y: 0 }], dist = { "0,0": 0 }, far = { x: 0, y: 0 }, farD = 0;
+  seen["0,0"] = true; g[1][1] = ".";
+  while (stack.length) {
+    var c = stack[stack.length - 1];
+    var opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(function (d) {
+      var nx = c.x + d[0], ny = c.y + d[1];
+      return nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[nx + "," + ny];
+    });
+    if (!opts.length) { stack.pop(); continue; }
+    var d = opts[Math.floor(Math.random() * opts.length)];
+    var n = { x: c.x + d[0], y: c.y + d[1] };
+    seen[n.x + "," + n.y] = true;
+    dist[n.x + "," + n.y] = dist[c.x + "," + c.y] + 1;
+    if (dist[n.x + "," + n.y] > farD) { farD = dist[n.x + "," + n.y]; far = n; }
+    g[2 * c.y + 1 + d[1]][2 * c.x + 1 + d[0]] = ".";
+    g[2 * n.y + 1][2 * n.x + 1] = ".";
+    stack.push(n);
+  }
+  g[1][1] = "S";
+  g[2 * far.y + 1][2 * far.x + 1] = "*";
+  return { facing: g[1][2] === "." ? "right" : "down", map: g.map(function (r) { return r.join(""); }) };
+}
+
 function wireLesson() {
   if (window.SPRITE_MAPS) { mapList = window.SPRITE_MAPS; WORLD = mapList[0]; mapIndex = 0; }
   else if (window.SPRITE_MAP) { WORLD = window.SPRITE_MAP; }
@@ -470,6 +515,17 @@ function wireLesson() {
           msg.className = "msg";
         }
       }
+    });
+  }
+
+  // 🎲 New maze — a brand-new random maze (wall-hugging always solves it).
+  var mazeBtn = document.querySelector(".newmaze");
+  if (mazeBtn && mapList) {
+    mazeBtn.addEventListener("click", function () {
+      var sz = window.SPRITE_MAZE_SIZE || [17, 9];
+      mapList.push(makeMaze(sz[0], sz[1]));
+      loadMapByIndex(mapList.length - 1);
+      if (msg) { msg.textContent = "🎲 A brand-new maze nobody has seen! Press ▶ Play mine."; msg.className = "msg"; }
     });
   }
 

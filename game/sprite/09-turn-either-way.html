@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 09 · Turn Either Way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Part 3 · 09</p>
+  <h1>Turn <em>either</em> way.</h1>
+  <p class="lead">Try your step-07 rule on these paths and watch it get stuck. These paths bend <strong>left</strong> as well as right. Now <em>you</em> invent the rule. Nobody shows you the answer this time.</p>
+
+  <div class="stage"></div>
+
+  <div class="lab">
+    <p class="caption">🧩 Challenge: write your own rule inside <code>walk()</code> in <code>09-turn-either-way.js</code>. Senses: <code>isWallAhead()</code>, <code>isWallRight()</code>, <code>isWallLeft()</code></p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="nextmap">🔀 Next level</button>
+      <button class="testall">✅ Test all</button>
+      <button class="finished">👀 Show one answer</button>
+    </div>
+    <p class="msg"></p>
+  </div>
+
+  <div class="note">
+    <p><strong>Your turn:</strong> start with your step-07 loop in <code>09-turn-either-way.js</code>. Press ▶ Play mine and watch where it fails. Then fix it. Try ✅ Test all to see how many of the 4 paths you solve.</p><p><strong>Stuck?</strong> Stand up and walk it yourself. When you hit a wall, which way do you look? Put that into code.</p>
+  </div>
+
+  <nav class="steps">
+    <a href="08-another-path.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="10-hug-the-wall.html">Next: hug the wall →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_CHALLENGE = "// \ud83e\udde9 YOUR CHALLENGE \u2014 no answer shown!\n// The step-07 rule only ever turns RIGHT.\n// These paths bend LEFT too.\n//\n// Think: when there's a wall in front of you,\n// how can you tell which way to turn?\n//   isWallRight()  \u2192 is the right side blocked?\n//   isWallLeft()   \u2192 is the left side blocked?\n//\n// Hint: an if can go INSIDE another if.";
+  window.SPRITE_MAPS = [
+    // the zig-zag
+    { facing: "right", map: [
+      "oooooooooooooooo",
+      "oS....oooooooooo",
+      "ooooo.oooooooooo",
+      "ooooo......ooooo",
+      "oooooooooo.ooooo",
+      "oooooooooo.....o",
+      "oooooooooooooo*o",
+      "oooooooooooooooo" ] },
+    // up and over
+    { facing: "right", map: [
+      "oooooooooooooooo",
+      "ooo........ooooo",
+      "ooo.oooooo.ooooo",
+      "ooo.oooooo.ooooo",
+      "ooo.oooooo.....o",
+      "ooo.oooooooooo.o",
+      "oS..oooooooooo*o",
+      "oooooooooooooooo" ] },
+    // down the stairs
+    { facing: "left", map: [
+      "oooooooooooooooo",
+      "oooooooooooo..So",
+      "oooooooooooo.ooo",
+      "oooooooo.....ooo",
+      "oooooooo.ooooooo",
+      "oooo.....ooooooo",
+      "oooo*ooooooooooo",
+      "oooooooooooooooo" ] },
+    // the left-hand spiral
+    { facing: "left", map: [
+      "oooooooooooooooo",
+      "oo...........Soo",
+      "oo.ooooooooooooo",
+      "oo.o.......ooooo",
+      "oo.o.*oooo.ooooo",
+      "oo.ooooooo.ooooo",
+      "oo.........ooooo",
+      "oooooooooooooooo" ] }
+  ];
+</script>
+<script src="teacher/09-turn-either-way-done.js"></script>
+<script src="09-turn-either-way.js"></script>
+</body>
+</html>
