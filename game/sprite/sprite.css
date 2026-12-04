@@ -111,3 +111,23 @@ code{font-family:var(--mono);background:var(--lavender);padding:.08em .35em;bord
 .tip{font-family:var(--mono);font-size:.85rem;color:var(--ink-soft);margin-top:1.2rem}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- 13 · Open world: footprints, the map painter, the scoreboard ---- */
+.cell[data-trail]::before{content:"";position:absolute;inset:28%;border-radius:50%;
+  background:rgba(255,199,61,.45);pointer-events:none}
+.cell[data-trail="2"]::before{background:rgba(255,140,66,.55)}
+.cell[data-trail="3"]::before{background:rgba(255,90,138,.6)}
+.cell[data-trail="4"]::before{background:rgba(255,90,138,.85);inset:22%}
+.stage.editing{cursor:crosshair;box-shadow:7px 7px 0 var(--hot-pink)}
+.stage.editing .cell:hover{outline:3px solid var(--sun);outline-offset:-3px}
+.levelname{font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--periwinkle-deep);margin:-.6rem 0 1rem}
+.controls.second{margin-top:.7rem}
+.controls.second button{font-size:.92rem;background:var(--aqua)}
+.palette{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;padding:.7rem;border:2px dashed var(--hot-pink);border-radius:12px}
+.palette[hidden]{display:none}
+.palette button{font-size:.9rem;padding:.4em .8em;background:var(--sheet);box-shadow:3px 3px 0 var(--ink)}
+.palette button.on{background:var(--hot-pink);color:#fff}
+.scores table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.85rem;margin-top:.8rem}
+.scores th,.scores td{text-align:left;padding:.3rem .5rem;border-bottom:1px dashed rgba(42,36,56,.25)}
+.scores tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+.scores .best{font-family:var(--mono);font-size:.9rem;font-weight:700;color:var(--periwinkle-deep);margin:.6rem 0 0}

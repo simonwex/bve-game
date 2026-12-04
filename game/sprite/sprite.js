@@ -21,6 +21,15 @@
 //     isGoalAhead()        is the ⭐ somewhere in front of you?
 //     isGoalLeft()  isGoalRight()
 //
+//  Open-world senses (13 · Open world):
+//     distanceToGoal()     how many squares away is the ⭐? (a number)
+//     goalDirection()      "up" / "down" / "left" / "right" — the ⭐'s main direction
+//     isVisitedAhead()     have I already stood on the square in front? (breadcrumbs)
+//     isVisitedLeft()  isVisitedRight()
+//     visitsAhead()        HOW MANY times have I stood there? (a number)
+//     visitsLeft()  visitsRight()
+//     coinFlip()           a random true/false — let luck decide!
+//
 //  The code YOU write goes in the matching .js file (like
 //  02-turn-and-walk.js), inside a function called walk().
 // ================================================================
@@ -98,11 +107,16 @@ function isWalkable(x, y) {
 var sim = null;      // { x, y, dir:{dx,dy} }
 var frames = [];     // list of { x, y, dir, bump }
 var stepCount = 0;
+var thinkCount = 0;  // how many questions (senses) were asked — catches loops that never move
+var visits = {};     // "x,y" -> how many times the character has stood there (breadcrumbs)
 
 function resetSim() {
   sim = { x: START.x, y: START.y, dir: DIRS[WORLD.facing] || DIRS.right };
   frames = [];
   stepCount = 0;
+  thinkCount = 0;
+  visits = {};
+  visits[START.x + "," + START.y] = 1;
 }
 
 function stopForSafety(reason) {
@@ -124,6 +138,7 @@ function forward() {
   var nx = sim.x + sim.dir.dx, ny = sim.y + sim.dir.dy;
   if (isWalkable(nx, ny)) {
     sim.x = nx; sim.y = ny;
+    visits[nx + "," + ny] = (visits[nx + "," + ny] || 0) + 1;
     frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: false });
   } else {
     // walked into a wall/water or off the map: stay put, bump.
@@ -157,11 +172,21 @@ function celebrate() {
 }
 
 // ---- Peeking / "sensing" commands (used in later lessons) --------
-function wallAhead() { return !isWalkable(sim.x + sim.dir.dx, sim.y + sim.dir.dy); }
+// Every question counts as a "think". A loop that only asks questions and never
+// moves would freeze the page, so after a LOT of thinking we stop it kindly.
+function think() {
+  thinkCount++;
+  if (thinkCount > 200000) {
+    stopForSafety("Your robot kept thinking but never moved, so I stopped it. " +
+      "Does every trip around your loop do forward() or a turn?");
+  }
+}
+function wallAhead() { think(); return !isWalkable(sim.x + sim.dir.dx, sim.y + sim.dir.dy); }
 function canGoForward() { return !wallAhead(); }
-function wallRight() { var d = { dx: -sim.dir.dy, dy: sim.dir.dx }; return !isWalkable(sim.x + d.dx, sim.y + d.dy); }
-function wallLeft() { var d = { dx: sim.dir.dy, dy: -sim.dir.dx }; return !isWalkable(sim.x + d.dx, sim.y + d.dy); }
-function atGoal() { return GOAL && sim.x === GOAL.x && sim.y === GOAL.y; }
+function wallRight() { think(); var d = { dx: -sim.dir.dy, dy: sim.dir.dx }; return !isWalkable(sim.x + d.dx, sim.y + d.dy); }
+function wallLeft() { think(); var d = { dx: sim.dir.dy, dy: -sim.dir.dx }; return !isWalkable(sim.x + d.dx, sim.y + d.dy); }
+function onGoal() { return !!GOAL && sim.x === GOAL.x && sim.y === GOAL.y; }   // (the machine's own check)
+function atGoal() { think(); return onGoal(); }
 function facing() { return dirName(sim.dir); }
 
 // Friendlier "question" names — used in the Part 2 (if / while) lessons.
@@ -174,12 +199,35 @@ function isWallRight() { return wallRight(); }
 // Goal senses (Part 3): is the ⭐ in front of you / to your left / right?
 // "In front" means anywhere on the far side of you, not just straight ahead.
 function goalDot(d) {
+  think();
   if (!GOAL) { return 0; }
   return (GOAL.x - sim.x) * d.dx + (GOAL.y - sim.y) * d.dy;
 }
 function isGoalAhead() { return goalDot(sim.dir) > 0; }
 function isGoalRight() { return goalDot({ dx: -sim.dir.dy, dy: sim.dir.dx }) > 0; }
 function isGoalLeft() { return goalDot({ dx: sim.dir.dy, dy: -sim.dir.dx }) > 0; }
+
+// Open-world senses (13): distance, compass, breadcrumbs, luck.
+function distanceToGoal() {
+  think();
+  if (!GOAL) { return 0; }
+  return Math.abs(GOAL.x - sim.x) + Math.abs(GOAL.y - sim.y);
+}
+function goalDirection() {
+  think();
+  if (!GOAL) { return facing(); }
+  var dx = GOAL.x - sim.x, dy = GOAL.y - sim.y;
+  if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) { return dx > 0 ? "right" : "left"; }
+  return dy > 0 ? "down" : "up";
+}
+function visitsAt(d) { think(); return visits[(sim.x + d.dx) + "," + (sim.y + d.dy)] || 0; }
+function visitsAhead() { return visitsAt(sim.dir); }
+function visitsRight() { return visitsAt({ dx: -sim.dir.dy, dy: sim.dir.dx }); }
+function visitsLeft() { return visitsAt({ dx: sim.dir.dy, dy: -sim.dir.dx }); }
+function isVisitedAhead() { return visitsAhead() > 0; }
+function isVisitedRight() { return visitsRight() > 0; }
+function isVisitedLeft() { return visitsLeft() > 0; }
+function coinFlip() { think(); return Math.random() < 0.5; }
 
 // ================================================================
 //  Drawing the board + animating the walk.
@@ -250,6 +298,7 @@ function clearTimers() {
 function resetWalk() {
   clearTimers();
   clearConfetti();
+  clearTrail();
   resetSim();
   if (spriteEl) {
     spriteEl.classList.remove("bump");
@@ -260,6 +309,20 @@ function resetWalk() {
     var g = boardEl.querySelector(".cell.goal");
     if (g) { g.classList.remove("won"); }
   }
+}
+
+// Footprints: darken each square a bit more every time the character stands on it.
+function markTrail(x, y) {
+  if (!boardEl || !boardEl.children) { return; }
+  var cell = boardEl.children[y * COLS + x];
+  if (!cell) { return; }
+  var n = (+cell.getAttribute("data-trail") || 0) + 1;
+  cell.setAttribute("data-trail", n > 4 ? 4 : n);
+}
+function clearTrail() {
+  if (!boardEl || !boardEl.querySelectorAll) { return; }
+  var t = boardEl.querySelectorAll("[data-trail]"), k;
+  for (k = 0; k < t.length; k++) { t[k].removeAttribute("data-trail"); }
 }
 
 // Play the recorded frames, one every STEP_MS.
@@ -282,6 +345,7 @@ function animateFrames(onDone) {
       spriteEl.classList.add("bump");
     } else {
       placeSprite(f.x, f.y, f.dir, true);
+      if (window.SPRITE_TRAIL) { markTrail(f.x, f.y); }
     }
     i++;
     playTimer = setTimeout(next, f.wait || STEP_MS);
@@ -381,7 +445,7 @@ function clearConfetti() {
 }
 
 function finishMessage(msg) {
-  if (atGoal()) {
+  if (onGoal()) {
     // (No auto-confetti — the student's own code calls celebrate(). We just say well done.)
     if (msg) { msg.textContent = "⭐ You reached the goal! Nice walking."; msg.className = "msg win"; }
   } else if (msg) {
@@ -421,7 +485,7 @@ function solvesMap(fn, world) {
   parseWorld();
   resetSim();
   try { fn(); } catch (err) { if (!(err && err.limit)) { throw err; } }
-  return atGoal();
+  return onGoal();
 }
 
 // ---- Part 3: a random "perfect" maze (no loops, every square reachable),

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Lab · 13 · Open World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sprite.css">
+</head>
+<body>
+<div class="page">
+  <p class="kick"><span class="star">★</span> Side C · The Sprite Lab · Free play · 13</p>
+  <h1>Open <em>world</em>.</h1>
+  <p class="lead">No walls telling you where to go, and no right answer. Fields, ponds, hedges, a cup,
+    a snail shell, plus 🎲 random levels and ✏️ levels you <strong>build yourself</strong>. Your robot has
+    every sense it's ever had, and some <strong>new ones</strong>: it can count how far away the ⭐ is,
+    and it can see its own <strong>footprints</strong>.</p>
+
+  <div class="stage"></div>
+  <p class="levelname"></p>
+
+  <div class="lab">
+    <p class="caption">🌍 Free play: write any rule you like inside <code>walk()</code> in <code>13-open-world.js</code>. Every sense:</p>
+    <pre class="code-view"></pre>
+    <div class="controls">
+      <button class="play">▶ Play mine</button>
+      <button class="stop">⏹ Reset</button>
+      <button class="speed">🐢 Slow</button>
+      <button class="finished">👀 Show one answer</button>
+    </div>
+    <div class="controls second">
+      <button class="nextmap">🔀 Next level</button>
+      <button class="newfield">🎲 Random field</button>
+      <button class="newmaze">🧩 Random maze</button>
+      <button class="edit">✏️ Edit level</button>
+      <button class="scoreboard">🏆 Scoreboard</button>
+    </div>
+    <div class="palette" hidden>
+      <button data-tile="R" class="on">🪨 Rock</button>
+      <button data-tile="b">🌳 Bush</button>
+      <button data-tile="o">💧 Water</button>
+      <button data-tile=".">🌿 Grass (erase)</button>
+      <button data-tile="S">🚶 Start</button>
+      <button data-tile="*">⭐ Goal</button>
+      <button class="blank">📄 New empty level</button>
+    </div>
+    <p class="msg"></p>
+    <div class="scores"></div>
+  </div>
+
+  <div class="note">
+    <p><strong>Ideas to try:</strong> 👣 <em>Breadcrumbs:</em> avoid squares you've already walked (<code>isVisitedAhead()</code>), so you never go round in circles. 📏 <em>Hot or cold:</em> step, then check whether <code>distanceToGoal()</code> went down. 🎲 <em>Luck:</em> when you're stuck, let <code>coinFlip()</code> pick a way.</p>
+    <p><strong>Challenges:</strong> 🏆 solve all 7 levels · 🐜 then solve them in the <em>fewest</em> steps · ✏️ build a level that beats your friend's robot, then swap seats and try theirs · 🌀 beat the cup and the snail.</p>
+  </div>
+
+  <nav class="steps">
+    <a href="12-boss-levels.html">← Back</a>
+    <a href="index.html">↑ All steps</a>
+    <a class="next" href="index.html">Done! ↑ All steps →</a>
+  </nav>
+</div>
+<script src="sprite.js"></script>
+<script>
+  window.SPRITE_MAX_STEPS = 2000;
+  window.SPRITE_FIELD_SIZE = [18, 10];
+  window.SPRITE_MAZE_SIZE = [19, 11];
+  window.SPRITE_CHALLENGE = [
+    "// 🌍 FREE PLAY — every sense the robot has:",
+    "//",
+    "// MOVES      forward()  turnLeft()  turnRight()  celebrate()",
+    "// WALLS      isWallAhead()  isWallLeft()  isWallRight()",
+    "// GOAL       isAtGoal()",
+    "//            isGoalAhead()  isGoalLeft()  isGoalRight()",
+    "// ✨ NEW     distanceToGoal()   squares to the ⭐ (a number)",
+    "//            goalDirection()    \"up\" \"down\" \"left\" \"right\"",
+    "//            facing()           which way YOU face",
+    "// 👣 NEW     isVisitedAhead()  isVisitedLeft()  isVisitedRight()",
+    "//            visitsAhead()  visitsLeft()  visitsRight()  (how many times)",
+    "// 🎲 NEW     coinFlip()         random true / false",
+    "//",
+    "// Remember:  !  means NOT    &&  means AND    ||  means OR",
+    "//   if (goalDirection() === facing()) { ... }",
+    "//   if (visitsAhead() < visitsRight()) { ... }"
+  ].join("\n");
+  window.SPRITE_MAPS = [
+    { name: "Wide open", facing: "up", map: [
+      "..................",
+      "...............*..",
+      "....R.............",
+      "..........b.......",
+      "......R...........",
+      "..............R...",
+      "...b..............",
+      "..........R.......",
+      ".S................",
+      ".................." ] },
+    { name: "Round the pond", facing: "right", map: [
+      "..................",
+      "....b.......R.....",
+      "......oooooo......",
+      "......oooooo......",
+      ".S....oooooo....*.",
+      "......oooooo......",
+      "......oooooo......",
+      "...R........b.....",
+      "..................",
+      ".................." ] },
+    { name: "The great hedge", facing: "up", map: [
+      "........*.........",
+      "..................",
+      "..................",
+      ".bbbbbbbbbbbbbbbb.",
+      "..................",
+      "..................",
+      "....R........R....",
+      "..................",
+      "........S.........",
+      ".................." ] },
+    { name: "⚠️ The cup", facing: "up", map: [
+      "..................",
+      "........*.........",
+      "..................",
+      ".....bbbbbbbb.....",
+      ".....b......b.....",
+      ".....b......b.....",
+      "..................",
+      "..................",
+      "........S.........",
+      ".................." ] },
+    { name: "Rock garden", facing: "right", map: [
+      "R...R....R..R...*.",
+      "..R...R.....R..R..",
+      "....R...RR......R.",
+      ".R....R.....R.R...",
+      "...R.....R.R....R.",
+      ".R...RR.......R...",
+      "....R...R..R......",
+      "..R....R....R..R..",
+      "S...R.....R.......",
+      "..R....R.....R...R" ] },
+    { name: "The rooms", facing: "right", map: [
+      "oooooooooooooooooo",
+      "oS.....o.........o",
+      "o......o....*....o",
+      "o......o.........o",
+      "o......oooo.oooooo",
+      "o.........o......o",
+      "oooo.oooooo......o",
+      "o................o",
+      "o.......o........o",
+      "oooooooooooooooooo" ] },
+    { name: "🌀 The snail", facing: "up", map: [
+      "..................",
+      ".bbbbbbbbbbbbbbbb.",
+      ".b..............b.",
+      ".b.bbbbbbbbbbbb.b.",
+      ".b.b.....*....b.b.",
+      ".b.b.bbbbbbbbbb.b.",
+      ".b.b............b.",
+      ".b.bbbbbbbbbbbbbb.",
+      ".b................",
+      "Sb................" ] }
+  ];
+</script>
+<script src="open-world.js"></script>
+<script src="teacher/13-open-world-done.js"></script>
+<script src="13-open-world.js"></script>
+</body>
+</html>
