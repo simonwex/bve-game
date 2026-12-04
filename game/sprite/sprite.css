@@ -131,3 +131,33 @@ code{font-family:var(--mono);background:var(--lavender);padding:.08em .35em;bord
 .scores th,.scores td{text-align:left;padding:.3rem .5rem;border-bottom:1px dashed rgba(42,36,56,.25)}
 .scores tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 .scores .best{font-family:var(--mono);font-size:.9rem;font-weight:700;color:var(--periwinkle-deep);margin:.6rem 0 0}
+.lab .controls:first-child{margin-top:0}
+.caption.after{margin-top:1.4rem}
+
+/* ---- 🤔 imStuck() box ---- */
+dialog.stuckbox{position:fixed;margin:0;inset:auto;max-height:calc(100vh - 32px);overflow:auto;border:3px solid var(--ink);border-radius:16px;padding:1rem 1.2rem;max-width:min(600px,calc(100vw - 32px));
+  background:var(--cream-soft);color:var(--ink);box-shadow:8px 8px 0 var(--hot-pink);font-family:var(--sans)}
+dialog.stuckbox::backdrop{background:rgba(42,36,56,.45)}
+.stuckbox h2{font-family:var(--serif);font-weight:800;font-size:1.5rem;margin:0 0 .2rem}
+.stuckbox .why{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--periwinkle-deep);margin:0 0 .4rem}
+.stuckbox .where{font-family:var(--mono);font-size:.85rem;color:var(--ink-soft);margin:0 0 .8rem}
+.stuckbox table{width:100%;border-collapse:collapse;font-size:.85rem}
+.stuckbox th{text-align:left;font-family:var(--mono);font-size:.78rem;padding:.35rem .4rem;color:var(--ink-soft)}
+.stuckbox td{padding:.2rem .4rem;border-top:1px dashed rgba(42,36,56,.25);vertical-align:top}
+.stuckbox td code,.stuckbox li code{display:block;font-size:.72rem;background:none;padding:0;color:var(--ink-soft)}
+.stuckbox b{font-family:var(--mono);font-size:1rem}
+.stuckbox b.yes{color:var(--grass)} .stuckbox b.no{color:var(--hot-pink)} .stuckbox b.num{color:var(--cobalt)}
+.stuckbox ul.more{list-style:none;padding:0;margin:.6rem 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.stuckbox .hint{font-size:.9rem;margin:.6rem 0 .7rem}
+.stuckbox form{margin:0}
+@media (max-width:560px){.stuckbox ul.more{grid-template-columns:repeat(2,1fr)}}
+
+.stuckbox .head{display:flex;gap:1rem;align-items:center;margin-bottom:.6rem}
+.stuckbox .peek{display:grid;width:96px;flex:none;aspect-ratio:1;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.stuckbox .peek .cell.off{background:#2a3a4a}
+.stuckbox .peek .cell.goal::after{font-size:.9rem;animation:none}
+.stuckbox .peek img{position:absolute;inset:-20% 5% 5%;width:90%;height:115%;image-rendering:pixelated}
+/* the robot "thinks" for a moment before the 🤔 box opens */
+.sprite.thinking::after{content:"🤔";position:absolute;left:50%;top:-18%;transform:translateX(-50%);
+  font-size:clamp(1rem,3vw,1.7rem);animation:think 0.8s ease-in-out infinite}
+@keyframes think{50%{transform:translateX(-50%) translateY(-18%) rotate(-8deg)}}

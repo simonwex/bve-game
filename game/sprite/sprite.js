@@ -30,6 +30,11 @@
 //     visitsLeft()  visitsRight()
 //     coinFlip()           a random true/false — let luck decide!
 //
+//  Help!
+//     imStuck("why")       stop right here and pop up EVERYTHING the robot can
+//                          sense on this square. Put it where you don't know what
+//                          to do yet, e.g.  else { imStuck("pond in the way"); }
+//
 //  The code YOU write goes in the matching .js file (like
 //  02-turn-and-walk.js), inside a function called walk().
 // ================================================================
@@ -109,6 +114,7 @@ var frames = [];     // list of { x, y, dir, bump }
 var stepCount = 0;
 var thinkCount = 0;  // how many questions (senses) were asked — catches loops that never move
 var visits = {};     // "x,y" -> how many times the character has stood there (breadcrumbs)
+var pendingSenses = [], pendingExtra = 0;   // questions asked since the last step (for the console log)
 
 function resetSim() {
   sim = { x: START.x, y: START.y, dir: DIRS[WORLD.facing] || DIRS.right };
@@ -117,6 +123,8 @@ function resetSim() {
   thinkCount = 0;
   visits = {};
   visits[START.x + "," + START.y] = 1;
+  pendingSenses = [];
+  pendingExtra = 0;
 }
 
 function stopForSafety(reason) {
@@ -132,6 +140,14 @@ function countStep() {
   }
 }
 
+// Every command adds a frame. The questions (senses) asked since the last
+// frame ride along with it, so the console log can show them in order.
+function addFrame(f) {
+  f.senses = pendingSenses; f.extra = pendingExtra;
+  pendingSenses = []; pendingExtra = 0;
+  frames.push(f);
+}
+
 // ---- The commands the student calls ------------------------------
 function forward() {
   countStep();
@@ -139,21 +155,21 @@ function forward() {
   if (isWalkable(nx, ny)) {
     sim.x = nx; sim.y = ny;
     visits[nx + "," + ny] = (visits[nx + "," + ny] || 0) + 1;
-    frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: false });
+    addFrame({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, act: "forward" });
   } else {
     // walked into a wall/water or off the map: stay put, bump.
-    frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: true });
+    addFrame({ x: sim.x, y: sim.y, dir: sim.dir, bump: true, act: "forward" });
   }
 }
 function turnRight() {
   countStep();
   sim.dir = { dx: -sim.dir.dy, dy: sim.dir.dx };   // same math as the game
-  frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: false });
+  addFrame({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, act: "turnRight" });
 }
 function turnLeft() {
   countStep();
   sim.dir = { dx: sim.dir.dy, dy: -sim.dir.dx };
-  frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: false });
+  addFrame({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, act: "turnLeft" });
 }
 function go(which) {
   if (which === "left") { turnLeft(); }
@@ -162,13 +178,13 @@ function go(which) {
 }
 function wait(ms) {
   countStep();
-  var f = { x: sim.x, y: sim.y, dir: sim.dir, bump: false, wait: ms || STEP_MS };
-  frames.push(f);
+  var f = { x: sim.x, y: sim.y, dir: sim.dir, bump: false, wait: ms || STEP_MS, act: "wait" };
+  addFrame(f);
 }
 // 🎉 Throw a party! Call this yourself when you reach the goal.
 function celebrate() {
   countStep();
-  frames.push({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, party: true });
+  addFrame({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, party: true, act: "celebrate" });
 }
 
 // ---- Peeking / "sensing" commands (used in later lessons) --------
@@ -228,6 +244,56 @@ function isVisitedAhead() { return visitsAhead() > 0; }
 function isVisitedRight() { return visitsRight() > 0; }
 function isVisitedLeft() { return visitsLeft() > 0; }
 function coinFlip() { think(); return Math.random() < 0.5; }
+
+// 🤔 imStuck("why") — the student says "I don't know what to do here".
+// Snapshot every sense on this square, add a frame that pops up the
+// "here's everything I can sense" box, and stop the walk.
+function senseSnapshot() {
+  senseDepth++;            // asking these for the box shouldn't fill the console log
+  try {
+    return {
+      x: sim.x, y: sim.y, steps: stepCount,
+      facing: facing(), isAtGoal: isAtGoal(),
+      distanceToGoal: distanceToGoal(), goalDirection: goalDirection(),
+      wall:    { left: isWallLeft(),    ahead: isWallAhead(),    right: isWallRight() },
+      goal:    { left: isGoalLeft(),    ahead: isGoalAhead(),    right: isGoalRight() },
+      visited: { left: isVisitedLeft(), ahead: isVisitedAhead(), right: isVisitedRight() },
+      visits:  { left: visitsLeft(),    ahead: visitsAhead(),    right: visitsRight() }
+    };
+  } finally { senseDepth--; }
+}
+function imStuck(why) {
+  var snap = senseSnapshot();
+  snap.why = (why === undefined || why === null) ? "" : String(why);
+  addFrame({ x: sim.x, y: sim.y, dir: sim.dir, bump: false, act: "imStuck", stuck: snap });
+  var e = new Error("🤔 You said you're stuck at (" + sim.x + ", " + sim.y + ")" +
+    (snap.why ? ": " + snap.why : "") + ". Read the box to see what the robot can sense there.");
+  e.limit = true;          // a friendly stop, not a crash
+  e.stuck = true;
+  throw e;
+}
+
+// 📝 Record every sense the student's code asks, with its answer, for the
+// console log. (Only the outer question counts: isWallAhead() asking
+// wallAhead() inside it is logged once.)
+var senseDepth = 0;
+["wallAhead", "canGoForward", "wallLeft", "wallRight", "atGoal", "facing",
+ "isAtGoal", "isWallAhead", "isWallLeft", "isWallRight",
+ "isGoalAhead", "isGoalLeft", "isGoalRight", "distanceToGoal", "goalDirection",
+ "isVisitedAhead", "isVisitedLeft", "isVisitedRight",
+ "visitsAhead", "visitsLeft", "visitsRight", "coinFlip"].forEach(function (name) {
+  var real = window[name];
+  window[name] = function () {
+    senseDepth++;
+    var answer;
+    try { answer = real.apply(this, arguments); } finally { senseDepth--; }
+    if (senseDepth === 0 && sim) {
+      if (pendingSenses.length < 40) { pendingSenses.push({ name: name, answer: answer }); }
+      else { pendingExtra++; }
+    }
+    return answer;
+  };
+});
 
 // ================================================================
 //  Drawing the board + animating the walk.
@@ -290,8 +356,11 @@ function placeSprite(x, y, dir, animate) {
   imgEl.src = "assets/player-" + dirName(dir) + ".png";
 }
 
+var STUCK_DELAY_MS = 2500;   // how long the robot stands there thinking before the 🤔 box pops up
+var stuckTimer = null;
 function clearTimers() {
   if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+  if (stuckTimer) { clearTimeout(stuckTimer); stuckTimer = null; }
 }
 
 // Snap everything back to the start.
@@ -303,6 +372,7 @@ function resetWalk() {
   if (spriteEl) {
     spriteEl.classList.remove("bump");
     spriteEl.classList.remove("cheer");
+    spriteEl.classList.remove("thinking");
     placeSprite(START.x, START.y, DIRS[WORLD.facing] || DIRS.right, false);
   }
   if (boardEl && boardEl.querySelector) {
@@ -325,13 +395,198 @@ function clearTrail() {
   for (k = 0; k < t.length; k++) { t[k].removeAttribute("data-trail"); }
 }
 
+// 📝 Print each step to the browser console (⌥⌘J in Chrome) as it plays,
+// so you can follow along with what your code told the character to do.
+function logSenses(list, extra) {
+  var k;
+  for (k = 0; k < (list || []).length; k++) {
+    var a = list[k].answer;
+    console.log("%c   🔍 " + list[k].name + "()  →  " + (typeof a === "string" ? '"' + a + '"' : a),
+      "color:#6E61B0");
+  }
+  if (extra) { console.log("%c   …and " + extra + " more questions", "color:#6E61B0"); }
+}
+function logStep(n, f) {
+  logSenses(f.senses, f.extra);
+  var where = "(" + f.x + ", " + f.y + ")";
+  var line = "Step " + n + ": " + f.act + "()";
+  if (f.act === "forward") {
+    line += f.bump ? "  💥 bumped into something! still at " + where : "  → moved to " + where;
+  } else if (f.act === "turnLeft" || f.act === "turnRight") {
+    line += "  ↻ now facing " + dirName(f.dir);
+  } else if (f.act === "wait") {
+    line += "  ⏸ paused " + f.wait + "ms";
+  } else if (f.act === "celebrate") {
+    line += "  🎉 party at " + where;
+  } else if (f.act === "imStuck") {
+    line += "  🤔 stuck at " + where + (f.stuck.why ? ': "' + f.stuck.why + '"' : "");
+  }
+  console.log(line);
+}
+
+// ---- 🤔 The "I'm stuck" box: every sense, laid out by direction -------
+function logSnapshot(s) {
+  console.log("%c🤔 Everything I can sense at (" + s.x + ", " + s.y + "), facing " + s.facing + ":", "font-weight:bold");
+  if (console.table) {
+    console.table({
+      "isWall…()":    s.wall,
+      "isGoal…()":    s.goal,
+      "isVisited…()": s.visited,
+      "visits…()":    s.visits
+    });
+  }
+  console.log("isAtGoal() → " + s.isAtGoal + "   distanceToGoal() → " + s.distanceToGoal +
+    '   goalDirection() → "' + s.goalDirection + '"   facing() → "' + s.facing + '"');
+}
+function escHtml(v) {
+  return String(v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+}
+function showStuckBox(s) {
+  if (typeof document === "undefined" || !document.createElement) { return; }
+  var box = document.querySelector("dialog.stuckbox");
+  if (!box) {
+    box = document.createElement("dialog");
+    box.className = "stuckbox";
+    document.body.appendChild(box);
+  }
+  function val(v) {
+    var cls = v === true ? "yes" : v === false ? "no" : "num";
+    var shown = (typeof v === "string") ? '"' + v + '"' : v;
+    return "<b class='" + cls + "'>" + escHtml(shown) + "</b>";
+  }
+  function row(label, stem, group, extra) {
+    var sides = ["Left", "Ahead", "Right"], h = "<tr><th>" + label + "</th>", k;
+    for (k = 0; k < 3; k++) {
+      var v = group[sides[k].toLowerCase()];
+      h += "<td><code>" + stem + sides[k] + "()</code>" + val(v) + "</td>";
+    }
+    return h + "</tr>";
+  }
+  // a 5×5 peek at the squares around the robot (the box covers the big map)
+  var peek = "<div class='peek' style='grid-template-columns:repeat(5,1fr)'>", px, py;
+  for (py = s.y - 2; py <= s.y + 2; py++) {
+    for (px = s.x - 2; px <= s.x + 2; px++) {
+      var ch = tileAt(px, py);
+      var cls = (ch === "#") ? "off" : (TILE_CLASS[ch] || "grass");
+      if (ch === "*") { cls += " goal"; }
+      peek += "<div class='cell " + cls + "'>" +
+        (px === s.x && py === s.y ? "<img src='assets/player-" + s.facing + ".png' alt='the robot'>" : "") + "</div>";
+    }
+  }
+  peek += "</div>";
+  box.innerHTML =
+    "<div class='head'>" + peek + "<div>" +
+    "<h2>🤔 I'm stuck!</h2>" +
+    (s.why ? "<p class='why'>“" + escHtml(s.why) + "”</p>" : "") +
+    "<p class='where'>Square (" + s.x + ", " + s.y + ") · facing <b>" + s.facing + "</b> · after " + s.steps + " steps</p>" +
+    "</div></div>" +
+    "<table><tr><th></th><th>⬅️ my left</th><th>⬆️ ahead</th><th>➡️ my right</th></tr>" +
+    row("🧱 Wall?", "isWall", s.wall) +
+    row("⭐ Goal that way?", "isGoal", s.goal) +
+    row("👣 Been there?", "isVisited", s.visited) +
+    row("👣 How many times?", "visits", s.visits) +
+    "</table>" +
+    "<ul class='more'>" +
+    "<li><code>isAtGoal()</code>" + val(s.isAtGoal) + "</li>" +
+    "<li><code>distanceToGoal()</code>" + val(s.distanceToGoal) + "</li>" +
+    "<li><code>goalDirection()</code>" + val(s.goalDirection) + "</li>" +
+    "<li><code>facing()</code>" + val(s.facing) + "</li>" +
+    "</ul>" +
+    "<p class='hint'>Which of these could your code check here? Add an <code>if</code> for this case, save, reload and try again.</p>" +
+    "<form method='dialog'><button>OK, back to my code</button></form>";
+  if (box.showModal) { if (!box.open) { box.showModal(); } } else { box.setAttribute("open", ""); }
+  placeStuckBox(box, s);
+}
+
+// Put the 🤔 box where it does NOT hide the robot or the 8 squares around it:
+// try below, above, right, then left of that 3×3 patch. If the screen is too
+// short, scroll the patch up near the top first. Last resort: least overlap.
+function placeStuckBox(box, s) {
+  if (!boardEl || !boardEl.getBoundingClientRect || !window.innerWidth) { return; }
+  var GAP = 12, EDGE = 16;
+  function patch() {
+    var b = boardEl.getBoundingClientRect(), cw = b.width / COLS, ch = b.height / ROWS;
+    var x0 = Math.max(0, s.x - 1), x1 = Math.min(COLS, s.x + 2);
+    var y0 = Math.max(0, s.y - 1), y1 = Math.min(ROWS, s.y + 2);
+    // the sprite's head pokes up into the row above its square: include it
+    return { left: b.left + x0 * cw, right: b.left + x1 * cw,
+             top: b.top + y0 * ch - ch * 0.5, bottom: b.top + y1 * ch };
+  }
+  box.style.maxHeight = "";                 // (undo any squeeze from last time)
+  var r = box.getBoundingClientRect(), w = r.width, h = r.height;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(v, hi)); }
+  function spots(p) {
+    var cx = clamp((p.left + p.right) / 2 - w / 2, EDGE, vw - w - EDGE);
+    var cy = clamp((p.top + p.bottom) / 2 - h / 2, EDGE, vh - h - EDGE);
+    return [
+      { left: cx, top: p.bottom + GAP },          // below
+      { left: cx, top: p.top - GAP - h },         // above
+      { left: p.right + GAP, top: cy },           // right
+      { left: p.left - GAP - w, top: cy }         // left
+    ];
+  }
+  function fits(o) { return o.left >= EDGE && o.top >= EDGE && o.left + w <= vw - EDGE && o.top + h <= vh - EDGE; }
+  function overlap(o, p) {
+    var ox = Math.max(0, Math.min(o.left + w, p.right) - Math.max(o.left, p.left));
+    var oy = Math.max(0, Math.min(o.top + h, p.bottom) - Math.max(o.top, p.top));
+    return ox * oy;
+  }
+  function put(o) { box.style.left = Math.round(o.left) + "px"; box.style.top = Math.round(o.top) + "px"; }
+
+  var p = patch(), list = spots(p), k;
+  for (k = 0; k < list.length; k++) { if (fits(list[k])) { put(list[k]); return; } }
+  // too tight: scroll the patch to the top of the screen (robot in the top half of
+  // the map) or the bottom (bottom half), then fit the box in the space that's left,
+  // shrinking it with its own scrollbar if it has to.
+  var patchH = p.bottom - p.top, room = vh - patchH - GAP - 2 * EDGE;
+  if (room >= 240) {
+    var high = s.y < ROWS / 2;
+    window.scrollBy(0, p.top - (high ? EDGE : vh - EDGE - patchH));
+    p = patch();
+    if (h > room) { box.style.maxHeight = Math.floor(room) + "px"; h = room; }
+    list = spots(p);
+    if (fits(list[high ? 0 : 1])) { put(list[high ? 0 : 1]); return; }
+  }
+  // last resort: whichever spot (kept on screen) hides the least of the patch
+  var best = null, bestO = Infinity;
+  for (k = 0; k < list.length; k++) {
+    var o = { left: clamp(list[k].left, EDGE, vw - w - EDGE), top: clamp(list[k].top, EDGE, vh - h - EDGE) };
+    var ov = overlap(o, p);
+    if (ov < bestO) { bestO = ov; best = o; }
+  }
+  put(best);
+}
+
 // Play the recorded frames, one every STEP_MS.
 function animateFrames(onDone) {
   var i = 0;
+  console.log("▶ Starting at (" + START.x + ", " + START.y + ") facing " + (WORLD.facing || "right") +
+    ". The ⭐ is at " + (GOAL ? "(" + GOAL.x + ", " + GOAL.y + ")" : "nowhere") + ".");
   function next() {
-    if (i >= frames.length) { if (onDone) { onDone(); } return; }
+    if (i >= frames.length) {
+      var end = frames[frames.length - 1];
+      logSenses(pendingSenses, pendingExtra);   // the last questions (like isAtGoal() → true)
+      console.log(onGoal() ? "⭐ Reached the goal in " + frames.length + " steps!"
+        : "⏹ Finished after " + frames.length + " steps at (" + end.x + ", " + end.y + "), not on the ⭐.");
+      if (onDone) { onDone(); }
+      return;
+    }
     var f = frames[i];
-    if (f.party) {
+    if (f.act) { logStep(i + 1, f); }
+    if (f.stuck) {
+      // stand still and "think" for a moment, so you can see WHERE it got stuck,
+      // then pop up the box. (⏹ Reset cancels it.)
+      placeSprite(f.x, f.y, f.dir, false);
+      logSnapshot(f.stuck);
+      if (spriteEl) { spriteEl.classList.add("thinking"); }
+      var snap = f.stuck;
+      stuckTimer = setTimeout(function () {
+        stuckTimer = null;
+        if (spriteEl) { spriteEl.classList.remove("thinking"); }
+        showStuckBox(snap);
+      }, STUCK_DELAY_MS);
+    } else if (f.party) {
       runCelebration(f.x, f.y);
     } else if (f.bump) {
       // shove toward the wall and bounce back
@@ -456,6 +711,16 @@ function finishMessage(msg) {
 function runAndPlay(fn, missingMessage, msg) {
   if (msg) { msg.textContent = ""; msg.className = "msg"; }
   var problem = recordWalk(fn, missingMessage);
+  if (problem && frames.length > 0 && typeof fn === "function") {
+    // Stopped partway (a safety stop or an error): still play the steps it DID take,
+    // so you can watch where it got stuck. Then show what went wrong.
+    animateFrames(function () {
+      var shown = problem.indexOf("🤔") === 0 ? problem : "⚠️ " + problem;
+      console.log(shown);
+      if (msg) { msg.textContent = shown; msg.className = "msg"; }
+    });
+    return;
+  }
   if (problem) {
     if (msg) { msg.textContent = "⚠️ " + problem; }
     return;
