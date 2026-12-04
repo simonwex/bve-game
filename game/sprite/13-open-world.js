@@ -91,18 +91,18 @@ function walk() {
   // Your job: read the box, add an "else if" for that case, try again!
   while (!isAtGoal()) {
     if (isGoalAhead() && !isWallAhead()) {
-      forward();                       // fresh square toward the ⭐: go!
-    } 
+      forward();                       // the way to the ⭐ is clear: go!
+    }
     else if (isGoalRight() && !isWallRight()) {
-      turnRight(); 
+      turnRight();
       forward();
-    } 
+    }
     else if (isGoalLeft() && !isWallLeft()) {
-      turnLeft(); 
+      turnLeft();
       forward();
-    } 
+    }
     else {
-      imStuck();
+      imStuck("blocked on the way to the goal");
     }
   }
   celebrate();
