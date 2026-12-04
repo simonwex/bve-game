@@ -85,13 +85,25 @@
 // ================================================================
 
 function walk() {
-
-  // Start from one of your old rules, or invent a new one.
-  // New senses to try:  isVisitedAhead()  visitsAhead()  distanceToGoal()
-  //                     goalDirection()   coinFlip()
-  // while (!isAtGoal()) {
-  //   ...
-  // }
-  // celebrate();
-
+  // 🚀 A STARTING RULE: head for the ⭐ whenever the way is clear.
+  // It solves level 1, then gets stuck on the others. When it does,
+  // imStuck() pops up everything the robot can sense on that square.
+  // Your job: read the box, add an "else if" for that case, try again!
+  while (!isAtGoal()) {
+    if (isGoalAhead() && !isWallAhead()) {
+      forward();                       // fresh square toward the ⭐: go!
+    } 
+    else if (isGoalRight() && !isWallRight()) {
+      turnRight(); 
+      forward();
+    } 
+    else if (isGoalLeft() && !isWallLeft()) {
+      turnLeft(); 
+      forward();
+    } 
+    else {
+      imStuck();
+    }
+  }
+  celebrate();
 }
